@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Twinkle, Be My Valentine?</title>
+  <style>
+    :root{
+      --pink:#ff4d88;
+      --pink2:#ff8fb3;
+      --bg:#fff0f6;
+      --card:#ffffffee;
+      --text:#2b2b2b;
+      --shadow:0 20px 60px rgba(0,0,0,.15);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 600px at 15% 5%, #ffe3ef, transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, #ffd1e4, transparent 55%),
+        linear-gradient(180deg, #fff7fb, var(--bg));
+      display:grid;
+      place-items:center;
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    /* Floating hearts */
+    .floaters{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .floater{position:absolute;bottom:-10vh;font-size:22px;opacity:.85;filter:drop-shadow(0 10px 16px rgba(0,0,0,.12));animation:rise linear forwards}
+    @keyframes rise{from{transform:translateY(0) scale(.9);opacity:0}10%{opacity:.9}to{transform:translateY(-115vh) scale(1.25);opacity:0}}
+
+    .card{
+      width:min(780px,92vw);
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:28px 22px 26px;
+      box-shadow:var(--shadow);
+      text-align:center;
+      position:relative;
+      z-index:1;
+      border:1px solid rgba(255,255,255,.7);
+      backdrop-filter: blur(10px);
+    }
+    h1{font-size:clamp(28px,4vw,46px);margin:8px 0 10px;letter-spacing:-.02em}
+    h2{margin:18px 0 8px}
+    p{font-size:clamp(15px,2.2vw,18px);line-height:1.55;margin:0 auto 16px;max-width:58ch}
+
+    .tagline{display:inline-flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 14px}
+    .chip{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,77,136,.12);color:var(--pink);padding:7px 10px;border-radius:999px}
+
+    .details{
+      margin:18px auto 14px;
+      padding:18px;
+      border-radius:18px;
+      background:#fff;
+      box-shadow:0 10px 30px rgba(0,0,0,.08);
+      text-align:left;
+      max-width:560px;
+    }
+    .details h3{margin:0 0 10px;color:var(--pink)}
+    .details ul{list-style:none;padding:0;margin:0}
+    .details li{margin:7px 0;display:flex;gap:10px;align-items:flex-start}
+    .details b{min-width:94px}
+
+    .mini{
+      margin:14px auto 0;
+      max-width:560px;
+      text-align:left;
+      background:rgba(255,255,255,.75);
+      border:1px dashed rgba(255,77,136,.35);
+      border-radius:18px;
+      padding:14px 16px;
+    }
+    .mini h3{margin:0 0 8px;color:#444}
+    .timeline{margin:0;padding-left:18px}
+    .timeline li{margin:6px 0}
+
+    .btns{display:flex;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+    button{
+      border:0;
+      border-radius:999px;
+      padding:14px 20px;
+      font-size:16px;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    button:active{transform:translateY(1px)}
+
+    .yes{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;box-shadow:0 14px 34px rgba(255,77,136,.38)}
+    .yes:hover{transform:translateY(-1px);box-shadow:0 18px 44px rgba(255,77,136,.46)}
+
+    .no{background:#f0f0f0;color:#555;box-shadow:0 10px 24px rgba(0,0,0,.10)}
+
+    .music{
+      margin:14px auto 0;
+      max-width:560px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .music small{opacity:.75}
+    .music a{color:var(--pink);font-weight:800;text-decoration:none}
+    .music a:hover{text-decoration:underline}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);z-index:10;padding:22px}
+    .modal.show{display:grid}
+    .modalbox{background:#fff;border-radius:26px;padding:24px 20px;width:min(620px,92vw);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.3);position:relative;overflow:hidden}
+    .modalbox h2{margin-top:6px}
+    .sub{opacity:.9;max-width:52ch;margin:0 auto 14px}
+
+    /* Confetti */
+    .confetti{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+    .piece{position:absolute;width:10px;height:14px;border-radius:3px;opacity:.95;animation:fall linear forwards}
+    @keyframes fall{from{transform:translateY(-10vh) rotate(0deg)}to{transform:translateY(110vh) rotate(720deg)}}
+
+    /* Responsive */
+    @media (max-width:420px){
+      .details b{min-width:80px}
+    }
+  </style>
+</head>
+<body>
+  <div class="floaters" id="floaters"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <main class="card">
+    <div class="tagline">
+      <span class="chip">Playful + Sweet</span>
+      <span aria-hidden="true">💗✨</span>
+    </div>
+
+    <h1>Baby Girl 💖</h1>
+    <p>
+      Hi <b>Twinkle</b> ✨<br><br>
+      Officially and very seriously (but also a little bit cute):
+      I want to take you out on <b>February 14, 2026</b>.
+      Whole day. Just us.
+    </p>
+
+    <div class="details">
+      <h3>Valentine’s Date Details 💌</h3>
+      <ul>
+        <li><b>Date:</b> February 14, 2026</li>
+        <li><b>Location:</b> Manila</li>
+        <li><b>Time:</b> 7:30 AM – 10:00 PM</li>
+        <li><b>Dress code:</b> Comfortable, matchy outfits (cute couple vibes)</li>
+      </ul>
+    </div>
+
+    <div class="mini">
+      <h3>Our Valentine’s Plan 💕</h3>
+      <ol class="timeline">
+        <li><b>7:30 AM</b> — Meet up at <b>Nova Stop</b></li>
+        <li><b>10:00 AM – 3:00 PM</b> — <b>World Trade Center</b> for the <b>Bridal Fair</b>!! 💍✨</li>
+        <li><b>3:00 PM – 7:00 PM</b> — <b>Still deciding where we should go</b> 🤍</li>
+        <li><b>7:30 PM – 9:00 PM</b> — Stroll or going home 🌆</li>
+        <li><b>10:00 PM</b> — House 🏠</li>
+      </ol>
+    </div>
+
+    <h2>Will you be my Valentine? 💘</h2>
+
+    <div class="btns">
+      <button class="yes" id="yesBtn">Yes, I’d love to 💕</button>
+      <button class="no" id="noBtn">Hmm… 🙃</button>
+    </div>
+
+    <div class="music">
+      <small>Optional: press play for our background music —</small>
+      <a id="playLink" href="https://www.youtube.com/watch?v=NdYWuo9OFAw" target="_blank" rel="noopener">Iris · Goo Goo Dolls</a>
+      <small>(opens YouTube)</small>
+    </div>
+
+    <div style="margin-top:10px;opacity:.7;font-size:12px">P.S. The “No” button is a little shy. Don’t judge it.</div>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modalbox">
+      <div style="font-size:34px" aria-hidden="true">🎉💞✨</div>
+      <h2 id="modalTitle">It’s a date!!</h2>
+      <p class="sub">
+        Baby girl… thank you. I’m locking in February 14, 2026.
+        Manila + matchy outfits + you = perfect.
+      </p>
+      <div class="btns" style="margin-top:10px">
+        <button class="yes" id="copyBtn">Copy my message 💌</button>
+        <button class="no" id="closeBtn">Close</button>
+      </div>
+      <p id="copyHint" style="margin:12px 0 0; font-size:12px; opacity:.75"></p>
+    </div>
+  </div>
+
+  <script>
+    const floaters = document.getElementById('floaters');
+    const confetti = document.getElementById('confetti');
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function spawnFloater(){
+      const el = document.createElement('div');
+      el.className = 'floater';
+      el.textContent = Math.random()>.5 ? '💗' : '💘';
+      el.style.left = rand(4,96) + 'vw';
+      el.style.fontSize = rand(16,30) + 'px';
+      el.style.animationDuration = rand(3.8,6.8) + 's';
+      floaters.appendChild(el);
+      setTimeout(()=>el.remove(), 7500);
+    }
+    setInterval(spawnFloater, 650);
+
+    function burstConfetti(){
+      const pieces = 120;
+      for(let i=0;i<pieces;i++){
+        const p = document.createElement('div');
+        p.className = 'piece';
+        p.style.left = rand(0,100) + 'vw';
+        p.style.top = rand(-12,0) + 'vh';
+        p.style.animationDuration = rand(2.8,5.0) + 's';
+        p.style.animationDelay = rand(0,0.35) + 's';
+        const hue = Math.floor((rand(330, 20) + 360) % 360); // pink-ish wrap
+        p.style.background = `hsl(${hue} 85% 70%)`;
+        confetti.appendChild(p);
+        setTimeout(()=>p.remove(), 6000);
+      }
+    }
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const modal  = document.getElementById('modal');
+    const closeBtn = document.getElementById('closeBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyHint = document.getElementById('copyHint');
+
+    const noTexts = [
+      'Hmm… 🙃',
+      'Are you sure? 😳',
+      'Twinkle pls 😅',
+      'Baby girl… 🥺',
+      'Don\'t do me like that 💔',
+      'Okay last chance 😭',
+      'It has to be YES 😌'
+    ];
+    let noIndex = 0;
+
+    function moveNo(){
+      const r = noBtn.getBoundingClientRect();
+      const pad = 14;
+      const x = rand(pad, window.innerWidth - r.width - pad);
+      const y = rand(pad, window.innerHeight - r.height - pad);
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top  = y + 'px';
+    }
+
+    function advanceNo(){
+      noIndex = (noIndex + 1) % noTexts.length;
+      noBtn.textContent = noTexts[noIndex];
+    }
+
+    noBtn.addEventListener('mouseenter', ()=>{ moveNo(); advanceNo(); });
+    noBtn.addEventListener('click', (e)=>{ e.preventDefault(); moveNo(); advanceNo(); });
+    noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); moveNo(); advanceNo(); }, {passive:false});
+
+    function openModal(){
+      modal.classList.add('show');
+      burstConfetti();
+    }
+    function closeModal(){
+      modal.classList.remove('show');
+      copyHint.textContent = '';
+    }
+
+    yesBtn.addEventListener('click', ()=>{
+      for(let i=0;i<10;i++) setTimeout(spawnFloater, i*60);
+      openModal();
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+    copyBtn.addEventListener('click', async ()=>{
+      const msg = `Twinkle ✨
+
+Will you go on a Valentine’s date with me in Manila on Feb 14, 2026?
+Time: 7:30 AM – 10:00 PM
+Dress code: comfy + matchy outfits
+
+Baby girl, I want the whole day with you. 💖`;
+      try{
+        await navigator.clipboard.writeText(msg);
+        copyHint.textContent = 'Copied! Paste it in your message 💌';
+      }catch{
+        copyHint.textContent = 'Copy failed (browser blocked it). You can copy the text manually.';
+      }
+    });
+
+    window.addEventListener('resize', ()=>{
+      if(getComputedStyle(noBtn).position === 'fixed') moveNo();
+    });
+  </script>
+</body>
+</html>
